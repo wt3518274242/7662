@@ -27,6 +27,10 @@ final class DataManager {
         authData[tag] = url
         saveData(authDataFile, data: authData)
     }
+    
+    func hasOTPAuthURL(tag: String) -> Bool {
+        return authData[tag] != nil
+    }
 
     func removeOTPAuthURL(tag: String) {
         authData.removeValue(forKey: tag)
