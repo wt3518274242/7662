@@ -6,3 +6,22 @@
   Copyright © 2017年 StanZhai. All rights reserved.
 */
 "quit_menu" = "Quit";
+
+"error_empty_url" = "Please enter OTPAuth URL";
+"error_empty_tag" = "Please enter a tag name";
+"error_invalid_url_scheme" = "Invalid URL format. Please enter a URL starting with otpauth://";
+"error_url_parse_failed" = "Failed to parse OTPAuth URL. Please check the format.";
+"error_missing_secret" = "Missing secret parameter in URL";
+"error_invalid_secret" = "Invalid secret format. Please check Base32 encoding.";
+"error_duplicate_tag" = "Tag \"%@\" already exists. Overwrite the existing record?";
+"error_duplicate_tag_title" = "Duplicate Tag";
+"button_ok" = "OK";
+"button_overwrite" = "Overwrite";
+"button_cancel" = "Cancel";
+"success_added" = "Added successfully. Please check the status bar menu.";
+"error_qr_no_file" = "Failed to get selected file path";
+"error_qr_cannot_read" = "Failed to read image file";
+"error_qr_not_found" = "No QR code found in image";
+"error_qr_invalid_feature" = "Failed to recognize QR code features";
+"error_qr_no_data" = "No valid data in QR code";
+"error_qr_parse_failed" = "Failed to parse OTPAuth URL from QR code";

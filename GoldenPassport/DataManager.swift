@@ -27,6 +27,10 @@ final class DataManager {
         authData[tag] = url
         saveData(authDataFile, data: authData)
     }
+    
+    func hasOTPAuthURL(tag: String) -> Bool {
+        return authData[tag] != nil
+    }
 
     func removeOTPAuthURL(tag: String) {
         authData.removeValue(forKey: tag)
@@ -37,16 +41,31 @@ final class DataManager {
         var result: [(key: String, value: String)] = []
         for d in authData {
             let url = d.value
-            let otpData = OTPAuthURLParser(url)!
+            
+            guard let otpData = OTPAuthURLParser(url) else {
+                result.append((key: d.key, value: "<invalid url>"))
+                continue
+            }
+            
+            guard let data = OTPAuthURL.base32Decode(otpData.secret) else {
+                result.append((key: d.key, value: "<invalid secret>"))
+                continue
+            }
+            
+            guard let gen = TOTPGenerator(secret: data,
+                                           algorithm: TOTPGenerator.defaultAlgorithm(),
+                                           digits: TOTPGenerator.defaultDigits(),
+                                           period: TOTPGenerator.defaultPeriod()) else {
+                result.append((key: d.key, value: "<generator failed>"))
+                continue
+            }
+            
+            guard let code = gen.generateOTP(for: Date()) else {
+                result.append((key: d.key, value: "<generate failed>"))
+                continue
+            }
 
-            let data = OTPAuthURL.base32Decode(otpData.secret)
-            let gen = TOTPGenerator(secret: data,
-                                    algorithm: TOTPGenerator.defaultAlgorithm(),
-                                    digits: TOTPGenerator.defaultDigits(),
-                                    period: TOTPGenerator.defaultPeriod())
-            let code = gen?.generateOTP(for: Date())
-
-            result.append((key: d.key, value: code ?? "<get code failed>"))
+            result.append((key: d.key, value: code))
         }
         return result
     }
@@ -87,10 +106,9 @@ final class DataManager {
     
     func importData(dist: URL) -> Int {
         let d = NSKeyedUnarchiver.unarchiveObject(withFile: dist.path)
-        if d == nil {
+        guard let data = d as? [String: String] else {
             return 0
         }
-        let data = d as! [String: String]
         var count = 0;
         for k in data {
             if authData[k.key] == nil {
@@ -118,18 +136,23 @@ final class DataManager {
     private func loadData(_ dataFile: String) -> [String: String] {
         let fileLocation = "\(dataFilePath)\(dataFile)"
         let d = NSKeyedUnarchiver.unarchiveObject(withFile: fileLocation)
-        if d != nil {
-            return d as! [String: String]
+        guard let data = d as? [String: String] else {
+            return [:]
         }
-        return [:]
+        return data
     }
 
     private var dataFilePath: String {
         let fileManager = FileManager.default
-        let path = NSSearchPathForDirectoriesInDomains(
+        let paths = NSSearchPathForDirectoriesInDomains(
             Foundation.FileManager.SearchPathDirectory.applicationSupportDirectory,
             Foundation.FileManager.SearchPathDomainMask.userDomainMask,
-            true).first! + "/GoldenPassport/"
+            true)
+        guard let basePath = paths.first else {
+            let tempPath = NSTemporaryDirectory()
+            return tempPath + "GoldenPassport/"
+        }
+        let path = basePath + "/GoldenPassport/"
         if !fileManager.fileExists(atPath: path) {
             do {
                 try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true, attributes: nil)

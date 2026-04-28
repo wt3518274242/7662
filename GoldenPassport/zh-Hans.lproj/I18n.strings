@@ -6,3 +6,22 @@
   Copyright © 2017年 StanZhai. All rights reserved.
 */
 "quit_menu" = "退出";
+
+"error_empty_url" = "请输入 OTPAuth URL";
+"error_empty_tag" = "请输入标签名称";
+"error_invalid_url_scheme" = "URL 格式错误，请输入以 otpauth:// 开头的地址";
+"error_url_parse_failed" = "无法解析 OTPAuth URL，请检查格式是否正确";
+"error_missing_secret" = "URL 中缺少 secret 参数";
+"error_invalid_secret" = "Secret 格式无效，请检查 Base32 编码";
+"error_duplicate_tag" = "标签 \"%@\" 已存在，是否覆盖原有记录？";
+"error_duplicate_tag_title" = "标签重复";
+"button_ok" = "确定";
+"button_overwrite" = "覆盖";
+"button_cancel" = "取消";
+"success_added" = "添加成功，请到状态栏菜单查看。";
+"error_qr_no_file" = "无法获取选择的文件路径";
+"error_qr_cannot_read" = "无法读取图片文件";
+"error_qr_not_found" = "图片中未识别到二维码";
+"error_qr_invalid_feature" = "二维码特征识别失败";
+"error_qr_no_data" = "二维码中没有有效数据";
+"error_qr_parse_failed" = "无法解析二维码中的 OTPAuth URL";

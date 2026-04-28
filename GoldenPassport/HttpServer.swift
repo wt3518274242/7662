@@ -28,14 +28,19 @@ public func httpServer() -> HttpServer {
     }
     
     server["/code/:key"] = { r in
-        let key = r.params[":key"]
+        guard let rawKey = r.params[":key"] else {
+            return HttpResponse.ok(.text("key does not exist!"))
+        }
+        
+        let decodedKey = rawKey.removingPercentEncoding ?? rawKey
+        
         let allCodes = DataManager.shared.allAuthCode()
         for authInfo in allCodes {
-            if authInfo.key == key! {
+            if authInfo.key == decodedKey {
                 return HttpResponse.ok(.text(authInfo.value))
             }
         }
-        return HttpResponse.ok(.text("key does not exists!"))
+        return HttpResponse.ok(.text("key does not exist!"))
     }
     
     return server
