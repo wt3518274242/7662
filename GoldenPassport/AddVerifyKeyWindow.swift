@@ -46,22 +46,53 @@ class AddVerifyKeyWindow: NSWindowController, NSWindowDelegate {
             return
         }
         
-        let ciImage = CIImage(contentsOf: openPanel.url!)
-        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyLow])
-        let results = detector?.features(in: ciImage!)
-        if (results?.count)! > 0 {
-            let qrFeature = results?.last as! CIQRCodeFeature
-            let data = qrFeature.messageString
-            otpTextField.stringValue = data!
-            
-            let otpInfo = OTPAuthURLParser(data!)!
-            if (otpInfo.user != nil) {
-                tagTextField.stringValue = otpInfo.user! + "@" + otpInfo.host
-            } else {
-                tagTextField.stringValue = otpInfo.host
-            }
-            
+        guard let fileURL = openPanel.url else {
+            showAlert(message: "无法获取选择的文件路径")
+            return
         }
+        
+        guard let ciImage = CIImage(contentsOf: fileURL) else {
+            showAlert(message: "无法读取图片文件")
+            return
+        }
+        
+        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyLow])
+        
+        guard let results = detector?.features(in: ciImage), !results.isEmpty else {
+            showAlert(message: "图片中未识别到二维码")
+            return
+        }
+        
+        guard let qrFeature = results.last as? CIQRCodeFeature else {
+            showAlert(message: "二维码特征识别失败")
+            return
+        }
+        
+        guard let data = qrFeature.messageString else {
+            showAlert(message: "二维码中没有有效数据")
+            return
+        }
+        
+        otpTextField.stringValue = data
+        
+        guard let otpInfo = OTPAuthURLParser(data) else {
+            showAlert(message: "无法解析二维码中的 OTPAuth URL")
+            return
+        }
+        
+        if let user = otpInfo.user {
+            tagTextField.stringValue = user + "@" + otpInfo.host
+        } else {
+            tagTextField.stringValue = otpInfo.host
+        }
+    }
+    
+    private func showAlert(message: String) {
+        let alert: NSAlert = NSAlert()
+        alert.addButton(withTitle: "确定")
+        alert.alertStyle = NSAlert.Style.warning
+        alert.messageText = message
+        alert.runModal()
     }
 
     @IBAction func okBtnClicked(_ sender: NSButton) {

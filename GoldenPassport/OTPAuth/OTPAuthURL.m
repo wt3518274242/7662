@@ -569,6 +569,9 @@ static NSString *const TOTPAuthURLTimerNotification
 }
 
 + (BOOL)isValidCounter:(NSString *)counter {
+  if (!counter || [counter length] == 0) {
+    return NO;
+  }
   NSCharacterSet *nonDigits =
     [[NSCharacterSet decimalDigitCharacterSet] invertedSet];
   NSRange pos = [counter rangeOfCharacterFromSet:nonDigits];
